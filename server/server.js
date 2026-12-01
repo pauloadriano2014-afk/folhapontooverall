@@ -110,8 +110,10 @@ const pool = new Pool({
   idleTimeoutMillis: 5 * 60 * 1000,
   max: 10,
 });
-// Uma consulta leve a cada 4 minutos mantem uma conexao quente e o banco acordado.
-setInterval(function () { pool.query("SELECT 1").catch(function () {}); }, 4 * 60 * 1000).unref();
+// (dez 2026) Antes havia aqui uma consulta "SELECT 1" a cada 4 minutos para manter o banco
+// acordado. Ela impedia o Neon de dormir (ele so desliga apos 5 minutos sem consulta), e o
+// banco ficava ligado 24h por dia, custando cerca de R$ 90 por mes. Foi removida: o banco
+// dorme quando ninguem usa e acorda na primeira consulta (cerca de 1 segundo).
 
 // O banco (Neon) derruba conexoes ociosas de vez em quando. Sem este tratamento,
 // o evento de erro de uma conexao parada derrubaria o servidor inteiro; com ele,
